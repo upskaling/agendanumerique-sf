@@ -13,6 +13,7 @@
         "doctrine/doctrine-migrations-bundle": "^4.0",
         "doctrine/orm": "^3.5",
         "erusev/parsedown": "^1.7",
+        "imagine/imagine": "^1.5",
         "jsvrcek/ics": "^0.8.5",
         "league/commonmark": "^2.5",
         "league/glide-symfony": "^2.0",
