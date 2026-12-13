@@ -29,6 +29,11 @@ return (new PhpCsFixer\Config())
         'strict_comparison' => true,
         'strict_param' => true,
         'declare_strict_types' => true,
+        // Toujours passer par un `use` plutôt qu'un nom pleinement qualifié (\Imagine\Gd\Font, \DateTimeImmutable…)
+        'fully_qualified_strict_types' => [
+            'leading_backslash_in_global_namespace' => false,
+            'import_symbols' => true,
+        ]
     ])
     ->setFinder($finder)
     ->setCacheFile(__DIR__.'/var/.php_cs.cache')

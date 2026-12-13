@@ -9,6 +9,7 @@ use App\Entity\User;
 use App\Form\EventType;
 use App\Repository\EventRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Tools\Pagination\Paginator;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -36,7 +37,7 @@ class EventController extends AbstractController
             ->setFirstResult(($page - 1) * $perPage)
             ->setMaxResults($perPage);
 
-        $paginator = new \Doctrine\ORM\Tools\Pagination\Paginator($query, true);
+        $paginator = new Paginator($query, true);
         $totalItems = \count($paginator);
         $totalPages = (int) ceil($totalItems / $perPage);
 

@@ -6,6 +6,7 @@ namespace App\Repository;
 
 use App\Entity\Event;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -26,7 +27,7 @@ class EventRepository extends ServiceEntityRepository
     /**
      * Retourne un QueryBuilder pour lister les événements ordonnés (utilisé pour la pagination).
      */
-    public function createListQueryBuilder(): \Doctrine\ORM\QueryBuilder
+    public function createListQueryBuilder(): QueryBuilder
     {
         return $this->createQueryBuilder('e')
             ->orderBy('e.startAt', \SortDirection::Descending);
