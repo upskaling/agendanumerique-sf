@@ -67,6 +67,90 @@ class OgImageGenerator
         return $path;
     }
 
+    /**
+     * Image Open Graph d'une page organisateur (1200x630) : logo centré sur
+     * fond clair (ou sombre pour les logos blancs), nom et description en dessous.
+     *
+     * @param array{name: string, slug: string, description?: ?string, logo?: ?string, logoOnDark?: bool} $organizer
+     */
+    public function generateForOrganizer(array $organizer): string
+    {
+        $ogDir = \dirname($this->imageCacheDir).'/og';
+        if (!is_dir($ogDir)) {
+            mkdir($ogDir, 0775, true);
+        }
+
+        $logoPath = $organizer['logo'] ?? null;
+        $logoFile = null !== $logoPath && '' !== $logoPath ? $this->projectDir.'/public'.$logoPath : null;
+        $key = md5(implode('|', [
+            $organizer['slug'],
+            $organizer['name'],
+            $organizer['description'] ?? '',
+            null !== $logoFile && file_exists($logoFile) ? (string) filemtime($logoFile) : '',
+        ]));
+        $path = $ogDir.'/organizer-'.$key.'.jpg';
+
+        if (!file_exists($path)) {
+            $this->buildOrganizer($organizer, $logoFile)->save($path, ['jpeg_quality' => 85]);
+        }
+
+        return $path;
+    }
+
+    /**
+     * @param array{name: string, slug: string, description?: ?string, logo?: ?string, logoOnDark?: bool} $organizer
+     */
+    private function buildOrganizer(array $organizer, ?string $logoFile): ImageInterface
+    {
+        $imagine = new Imagine();
+        $onDark = $organizer['logoOnDark'] ?? false;
+        $palette = new RGB();
+        $image = $imagine->create(
+            new Box(self::WIDTH, self::HEIGHT),
+            $palette->color($onDark ? [37, 47, 62] : [245, 247, 250]),
+        );
+
+        $y = 60;
+        if (null !== $logoFile && file_exists($logoFile)) {
+            try {
+                $logo = $imagine->open($logoFile);
+                [$w, $h] = [$logo->getSize()->getWidth(), $logo->getSize()->getHeight()];
+                $scale = min(760 / $w, 280 / $h, 1.0);
+                if ($scale < 1.0) {
+                    $logo->resize(new Box((int) ceil($w * $scale), (int) ceil($h * $scale)));
+                }
+                $image->paste($logo, new Point((int) ((self::WIDTH - $logo->getSize()->getWidth()) / 2), $y));
+                $y += $logo->getSize()->getHeight() + 30;
+            } catch (\Throwable $e) {
+                $this->logger->warning('Logo OG illisible pour {slug} : {error}', ['slug' => $organizer['slug'], 'error' => $e->getMessage()]);
+            }
+        }
+
+        $primary = $palette->color($onDark ? [255, 255, 255] : [15, 42, 67]);
+        $secondary = $palette->color($onDark ? [180, 190, 205] : [90, 100, 115]);
+        $available = self::WIDTH - 240;
+
+        $nameFont = new Font($this->projectDir.'/'.self::FONT_BOLD, 56, $primary);
+        $nameX = (int) ((self::WIDTH - $nameFont->box($organizer['name'])->getWidth()) / 2);
+        $image->draw()->text($organizer['name'], $nameFont, new Point(max(0, $nameX), $y));
+        $y += 85;
+
+        $description = $organizer['description'] ?? null;
+        if (null !== $description && '' !== $description) {
+            $descFont = new Font($this->projectDir.'/'.self::FONT_REGULAR, 30, $secondary);
+            foreach (explode("\n", $descFont->wrapText($description, $available)) as $line) {
+                if ($y > self::HEIGHT - 70) {
+                    break;
+                }
+                $lineX = (int) ((self::WIDTH - $descFont->box($line)->getWidth()) / 2);
+                $image->draw()->text($line, $descFont, new Point(max(0, $lineX), $y));
+                $y += 42;
+            }
+        }
+
+        return $image;
+    }
+
     private function build(Event $event): ImageInterface
     {
         $imagine = new Imagine();

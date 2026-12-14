@@ -27,6 +27,24 @@
   margin-bottom: 24px;
 }
 
+.organizer-logo {
+  display: block;
+  max-width: 200px;
+  max-height: 80px;
+  width: auto;
+  height: auto;
+  margin-inline: auto;
+  object-fit: contain;
+}
+
+/* Logos blancs sur fond transparent (Cobalt, AFUP) : fond sombre pour les rendre lisibles. */
+.organizer-logo--on-dark {
+  background-color: #252f3e;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  box-sizing: border-box;
+}
+
 .event-card {
   display: flex;
   flex-direction: column;

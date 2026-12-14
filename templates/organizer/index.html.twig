@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Organisateurs - {{ parent() }}{% endblock %}
+{% block description %}Organisateurs d'événements du numérique à Poitiers et ses environs{% endblock %}
+
+{% block main %}
+    <h1>Organisateurs</h1>
+
+    {% if organizers is not empty %}
+        <div class="grid">
+            {% for organizer in organizers %}
+                <article class="event-card">
+                    {% if organizer.logo %}
+                        <div class="text-center">
+                            <img src="{{ organizer.logo }}" alt="Logo {{ organizer.name }}" class="organizer-logo{{ organizer.logoOnDark ? ' organizer-logo--on-dark' : '' }}" width="200" loading="lazy" />
+                        </div>
+                    {% endif %}
+                    <h2>
+                        <a href="{{ path('app_organizer_show', {'slug': organizer.slug}) }}">{{ organizer.name }}</a>
+                    </h2>
+                    <footer>
+                        <p>
+                            <twig:ux:icon name="bi:calendar-event" height="28" width="28" aria-label="événements à venir" />
+                            : {{ organizer.upcomingCount }} événement{{ organizer.upcomingCount > 1 ? 's' : '' }} à venir
+                        </p>
+                        {% if organizer.nextAt %}
+                            <p>
+                                <twig:ux:icon name="bi:clock" height="28" width="28" aria-label="prochain événement" />
+                                : <time datetime="{{ organizer.nextAt|date('Y-m-d\\Th:i:s', timezone='GMT') }}">{{ organizer.nextAt|format_datetime('medium', 'short') }}</time>
+                            </p>
+                        {% endif %}
+                        {% if organizer.url %}
+                            <p>
+                                <twig:ux:icon name="bi:link-45deg" height="28" width="28" aria-label="site web" />
+                                : <a href="{{ organizer.url }}">Site web</a>
+                            </p>
+                        {% endif %}
+                    </footer>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>Aucun organisateur pour le moment.</p>
+    {% endif %}
+{% endblock %}

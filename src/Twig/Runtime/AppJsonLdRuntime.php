@@ -6,6 +6,7 @@ namespace App\Twig\Runtime;
 
 use App\Entity\Event;
 use App\Entity\PostalAddress;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Twig\Extension\RuntimeExtensionInterface;
 
@@ -30,7 +31,65 @@ class AppJsonLdRuntime implements RuntimeExtensionInterface
 
     public function __construct(
         private readonly UrlGeneratorInterface $urlGenerator,
+        private readonly ?RequestStack $requestStack = null,
     ) {
+    }
+
+    /**
+     * Génère le JSON-LD d'une organisation (page organisateur).
+     *
+     * @param array{name: string, slug: string, url?: ?string, logo?: ?string, description?: ?string} $organizer
+     */
+    public function encodeOrganizerJsonLd(array $organizer): string
+    {
+        $pageUrl = $this->urlGenerator->generate(
+            'app_organizer_show',
+            ['slug' => $organizer['slug']],
+            UrlGeneratorInterface::ABSOLUTE_URL,
+        );
+
+        $json = [
+            '@type' => 'Organization',
+            '@id' => $pageUrl,
+            'url' => $pageUrl,
+        ];
+
+        if (null !== $name = $this->plainText($organizer['name'])) {
+            $json['name'] = $name;
+        }
+
+        if (null !== $description = $this->plainText($organizer['description'] ?? null)) {
+            $json['description'] = $description;
+        }
+
+        $logo = $organizer['logo'] ?? null;
+        if (null !== $logo && '' !== $logo) {
+            $json['logo'] = $this->absoluteUrl($logo);
+        }
+
+        $url = $organizer['url'] ?? null;
+        if (null !== $url && '' !== $url && $url !== $pageUrl) {
+            $json['sameAs'] = [$url];
+        }
+
+        return $this->render([
+            '@context' => 'https://schema.org',
+            ...$json,
+        ]);
+    }
+
+    private function absoluteUrl(string $path): string
+    {
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return $path;
+        }
+
+        $request = $this->requestStack?->getCurrentRequest();
+        if (null !== $request) {
+            return $request->getSchemeAndHttpHost().$path;
+        }
+
+        return $path;
     }
 
     public function encodeJsonLd(Event $event): string

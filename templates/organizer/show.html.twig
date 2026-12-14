@@ -1,0 +1,72 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ organizer.name }} - Organisateurs - {{ parent() }}{% endblock %}
+{% block description %}Événements organisés par {{ organizer.name }} à Poitiers et ses environs{% endblock %}
+
+{% block canonical %}
+    <link rel="canonical" href="{{ url('app_organizer_show', {'slug': organizer.slug}) }}" />
+{% endblock %}
+
+{% block meta %}
+    {% if organizer.selectionId %}
+        <link rel="alternate" type="application/rss+xml" title="Flux RSS {{ organizer.name }}" href="{{ url('app_event_feed', {'selection': [organizer.selectionId]}) }}" />
+    {% endif %}
+    <meta property="og:title" content="{{ organizer.name }}" />
+    <meta property="og:description" content="{{ organizer.description|default('Événements organisés par ' ~ organizer.name ~ ' à Poitiers et ses environs') }}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="{{ url('app_organizer_show', {'slug': organizer.slug}) }}" />
+    <meta property="og:image" content="{{ url('app_organizer_og_image', {'slug': organizer.slug}) }}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="{{ organizer.name }}" />
+    <meta name="twitter:description" content="{{ organizer.description|default('Événements organisés par ' ~ organizer.name ~ ' à Poitiers et ses environs') }}" />
+    <meta name="twitter:image" content="{{ url('app_organizer_og_image', {'slug': organizer.slug}) }}" />
+    {{ encodeOrganizerJsonLd(organizer) }}
+{% endblock %}
+
+{% block main %}
+    <h1>{{ organizer.name }}</h1>
+
+    {% if organizer.logo %}
+        <p class="text-center"><img src="{{ organizer.logo }}" alt="Logo {{ organizer.name }}" class="organizer-logo{{ organizer.logoOnDark ? ' organizer-logo--on-dark' : '' }}" width="200" /></p>
+    {% endif %}
+
+    {% if organizer.description %}
+        <p>{{ organizer.description }}</p>
+    {% endif %}
+
+    {% if organizer.url %}
+        <p><a href="{{ organizer.url }}">{{ organizer.url }}</a></p>
+    {% endif %}
+
+    {% if organizer.selectionId %}
+        <p>
+            <a href="{{ path('app_event_feed', {'selection': [organizer.selectionId]}) }}"><twig:ux:icon name="bi:rss-fill" height="28" width="28" aria-label="flux RSS" /> Flux RSS</a>
+            •
+            <a href="{{ path('app_event_ics', {'selection': [organizer.selectionId]}) }}"><twig:ux:icon name="bi:calendar3" height="28" width="28" aria-label="agenda" /> Agenda (fichier ICS)</a>
+        </p>
+    {% endif %}
+
+    <h2>Événements à venir</h2>
+    {% if upcomingEvents is not empty %}
+        <div class="grid">
+            {% for event in upcomingEvents %}
+                {{ include('event/_card.html.twig', {event: event, showOrganizer: false}) }}
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>Aucun événement à venir.</p>
+    {% endif %}
+
+    {% if pastEvents is not empty %}
+        <h2>Événements passés</h2>
+        <div class="grid">
+            {% for event in pastEvents %}
+                {{ include('event/_card.html.twig', {event: event, showOrganizer: false}) }}
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <p><a href="{{ path('app_organizer_index') }}">← Tous les organisateurs</a></p>
+{% endblock %}

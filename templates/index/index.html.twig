@@ -8,28 +8,7 @@
 
     <div class="grid">
         {% for event in events %}
-        <article class="event-card">
-            <a href="{{ path('app_event_show_slug', {'slug': event.slug}) }}">
-                {% if event.image %}
-                <div class="text-center">
-                    <twig:Image src="{{ event.image }}" format="webp" fit="crop" width="200" height="100" widths="200,400,600" sizes="200px" alt="" loading="lazy" static/>
-                </div>
-                {% endif %}
-                <h2>{{ event.title }}</h2>
-            </a>
-            <footer>
-                {% if event.startAt %}
-                <p>
-                    <twig:ux:icon name="bi:clock" height="28" width="28" aria-label="date de débu" /> 
-                    : <time datetime="{{ event.startAt|date('Y-m-d\\Th:i:s') }}" >{{ event.startAt|format_datetime('medium', 'short') }}</time>
-                </p>
-                {% endif %}
-                {% if event.price is not null %}
-                <p><twig:ux:icon name="bi:cash-coin" height="28" width="28" aria-label="tarif" /> : {% if event.price == 0 %}Gratuit{% else %}{{ event.price|format_currency('EUR') }}{% endif %}</p>
-                {% endif %}
-                <p><twig:ux:icon name="bi:person" height="28" width="28" aria-label="organizer" /> : {{ event.organizer }}</p>
-            </footer>
-        </article>
+            {{ include('event/_card.html.twig', {event: event}) }}
         {% endfor %}
     </div>
 
