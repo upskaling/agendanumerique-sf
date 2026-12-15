@@ -17,6 +17,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
@@ -56,15 +57,25 @@ class ImageController extends AbstractController
         $cacheItem = $cache->getItem($imageName);
 
         if ($this->isImageDownload($cacheItem, $url)) {
-            $responseImage = $httpClient->request('GET', $url);
+            try {
+                $responseImage = $httpClient->request('GET', $url);
 
-            if (404 === $responseImage->getStatusCode()) {
+                if (200 !== $responseImage->getStatusCode()) {
+                    throw $this->createNotFoundException();
+                }
+
+                $content = $responseImage->getContent();
+            } catch (NotFoundHttpException $e) {
+                throw $e;
+            } catch (\Throwable $e) {
+                // Source injoignable (DNS, réseau…) : pas d'image plutôt qu'une erreur 500.
+                $this->logger->warning('Image source indisponible: '.$url, ['exception' => $e]);
                 throw $this->createNotFoundException();
             }
 
             if (file_put_contents(
                 $this->getParameter('app.image_dir').'/'.$imageName,
-                $responseImage->getContent()
+                $content
             )) {
                 $cacheItem->set($imageName);
                 $cache->save($cacheItem);

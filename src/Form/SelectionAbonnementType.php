@@ -22,6 +22,7 @@ class SelectionAbonnementType extends AbstractType
                     'EMF' => 3,
                     'Afup Poitiers' => 4,
                     'Poitiers AWS User Group' => 5,
+                    'codingup' => 6,
                 ],
                 'expanded' => true,
                 'multiple' => true,

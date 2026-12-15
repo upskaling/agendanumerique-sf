@@ -142,7 +142,7 @@ class AppJsonLdRuntimeTest extends TestCase
 
         $html = $this->runtime->encodeJsonLd($event);
 
-        $this->assertSame(1, substr_count($html, '</script>'), 'The script tag must not be closed by the payload.');
+        $this->assertSame(1, mb_substr_count($html, '</script>'), 'The script tag must not be closed by the payload.');
         $this->assertStringNotContainsString('<script>alert', $html);
 
         $description = $this->decode($html)['description'] ?? null;
@@ -185,6 +185,42 @@ class AppJsonLdRuntimeTest extends TestCase
         $this->assertIsString($description);
         $this->assertLessThanOrEqual(160, mb_strlen($description));
         $this->assertStringEndsWith('…', $description);
+    }
+
+    public function testEncodeOrganizerJsonLdBuildsAnOrganization(): void
+    {
+        $json = $this->decode($this->runtime->encodeOrganizerJsonLd([
+            'name' => 'EMF',
+            'slug' => 'emf',
+            'url' => 'https://emf.fr',
+            'logo' => '/img/organizers/emf.png',
+            'description' => 'Centre de <b>culture</b> scientifique à Poitiers.',
+        ]));
+
+        $this->assertSame('https://schema.org', $json['@context']);
+        $this->assertSame('Organization', $json['@type']);
+        $this->assertSame('EMF', $json['name']);
+        $this->assertSame('Centre de culture scientifique à Poitiers.', $json['description']);
+        $this->assertSame('/img/organizers/emf.png', $json['logo']);
+        $this->assertSame(['https://emf.fr'], $json['sameAs']);
+        $this->assertArrayHasKey('@id', $json);
+        $this->assertArrayHasKey('url', $json);
+    }
+
+    public function testEncodeOrganizerJsonLdOmitsUnknownFields(): void
+    {
+        $json = $this->decode($this->runtime->encodeOrganizerJsonLd([
+            'name' => 'Organisation inconnue',
+            'slug' => 'inconnue',
+            'url' => null,
+            'logo' => null,
+            'description' => null,
+        ]));
+
+        $this->assertSame('Organization', $json['@type']);
+        $this->assertArrayNotHasKey('logo', $json);
+        $this->assertArrayNotHasKey('description', $json);
+        $this->assertArrayNotHasKey('sameAs', $json);
     }
 
     /**
