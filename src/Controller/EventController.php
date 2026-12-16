@@ -9,7 +9,8 @@ use App\Entity\User;
 use App\Form\EventType;
 use App\Repository\EventRepository;
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\Tools\Pagination\Paginator;
+use Doctrine\ORM\Tools\Pagination\OffsetPaginator;
+use Doctrine\ORM\Tools\Pagination\Window;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -31,15 +32,9 @@ class EventController extends AbstractController
 
         $perPage = 25;
 
-        $qb = $eventRepository->createListQueryBuilder();
-        $query = $qb
-            ->getQuery()
-            ->setFirstResult(($page - 1) * $perPage)
-            ->setMaxResults($perPage);
-
-        $paginator = new Paginator($query, true);
-        $totalItems = \count($paginator);
-        $totalPages = (int) ceil($totalItems / $perPage);
+        $paginator = (new OffsetPaginator(true))
+            ->paginate($eventRepository->createListQueryBuilder(), Window::fromPageNumberAndSize($page, $perPage));
+        $totalPages = $paginator->getPageCount();
 
         return $this->render('event/index.html.twig', [
             'currentPage' => $page,

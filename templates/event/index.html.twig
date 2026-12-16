@@ -52,7 +52,7 @@
 
             {% for i in 1..totalPages %}
                 <li class="page-item {{ i == currentPage ? 'active' : '' }}">
-                    <a class="page-link" href="{{ path('app_event_index', {page: i}) }}">{{ i }}</a>
+                    <a class="page-link" href="{{ path('app_event_index', {page: i}) }}"{% if i == currentPage %} aria-current="page"{% endif %}>{{ i }}</a>
                 </li>
             {% endfor %}
 

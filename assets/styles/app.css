@@ -22,6 +22,13 @@
   }
 }
 
+/* Page courante du paginateur : la classe `active` (posée par Twig) n'a aucun style dans PicoCSS. */
+.pagination .page-item.active .page-link {
+  background-color: var(--pico-primary-background);
+  color: var(--pico-primary-inverse);
+  font-weight: bold;
+}
+
 .flash-success {
   background-color: rgba(227, 255, 192, 0.9);
   margin-bottom: 24px;
