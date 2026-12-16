@@ -1,0 +1,21 @@
+# {{ event.title }}
+
+{{ event.description|event_description_markdown }}
+
+- **Date de début** : {{ event.startAt|date('c') }}
+{% if event.endAt %}
+- **Date de fin** : {{ event.endAt|date('c') }}
+{% endif %}
+{% if event.location %}
+- **Lieu** : {{ event.location }}
+{% endif %}
+{% if event.price is not null %}
+- **Tarif** : {% if event.price == 0 %}Gratuit{% else %}{{ event.price|format_currency('EUR') }}{% endif %}
+{% endif %}
+{% if event.performer %}
+- **Intervenant** : {{ event.performer }}
+{% endif %}
+- **Organisateur** : {{ event.organizer }}{% if event.organizerUrl %} ({{ event.organizerUrl }}){% endif %}
+- **Lien** : <{{ event.link }}>
+- **Page** : <{{ url('app_event_show_slug', {'slug': event.slug}) }}>
+- **Calendrier ICS** : <{{ url('app_event_show_slug_ics', {'slug': event.slug}) }}>

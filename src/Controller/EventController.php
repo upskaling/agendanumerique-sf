@@ -82,10 +82,26 @@ class EventController extends AbstractController
         ]);
     }
 
+    #[Route('/{slug:event}.md', name: 'app_event_show_markdown', methods: ['GET'])]
+    public function showMarkdown(Event $event): Response
+    {
+        return new Response(
+            $this->renderView('event/show.md.twig', [
+                'event' => $event,
+            ]),
+            Response::HTTP_OK,
+            ['Content-Type' => 'text/markdown; charset=UTF-8'],
+        );
+    }
+
     #[Route('/{id:event}', name: 'app_event_show', methods: ['GET'], requirements: ['id' => '\d+'])]
     #[Route('/{slug:event}', name: 'app_event_show_slug', methods: ['GET'])]
-    public function show(Event $event): Response
+    public function show(Event $event, Request $request): Response
     {
+        if (str_contains($request->headers->get('Accept', ''), 'text/markdown')) {
+            return $this->showMarkdown($event);
+        }
+
         return $this->render('event/show.html.twig', [
             'event' => $event,
         ]);

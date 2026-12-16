@@ -1,0 +1,19 @@
+# Agenda du numérique à Poitiers et ses environs
+
+> Agenda des événements numériques à Poitiers et ses environs. Les pages d'événements sont disponibles en HTML et en Markdown (suffixe `.md` ou en-tête `Accept: text/markdown`).
+
+## Événements à venir
+
+{% for event in events %}
+- [{{ event.title }}]({{ url('app_event_show_markdown', {'slug': event.slug}) }}) : {{ event.startAt|date('c') }} — {{ event.organizer }}
+{% else %}
+Aucun événement à venir pour le moment.
+{% endfor %}
+
+## Flux et pages utiles
+
+- [Flux RSS]({{ url('app_event_feed') }})
+- [Flux ICS]({{ url('app_event_ics') }})
+- [Liste des événements]({{ url('app_event_index') }})
+- [Organisateurs]({{ url('app_organizer_index') }})
+- [Mentions légales]({{ url('app_legal') }})

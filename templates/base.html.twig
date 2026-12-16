@@ -8,6 +8,7 @@
         <link rel="icon" href="/logo.svg" type="image/svg+xml">
         <link rel="manifest" href="/manifest.json">
         <link rel="alternate" type="application/rss+xml" href="{{ url('app_event_feed') }}">
+        <link rel="alternate" type="text/plain" href="{{ url('app_llms_txt') }}" title="llms.txt">
 
         {% block canonical %}
             {% set currentRoute = app.request.attributes.get('_route') %}

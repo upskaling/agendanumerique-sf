@@ -4,6 +4,7 @@
 
 {% block canonical %}
     <link rel="canonical" href="{{ url('app_event_show_slug', {'slug': event.slug}) }}" />
+    <link rel="alternate" type="text/markdown" href="{{ url('app_event_show_markdown', {'slug': event.slug}) }}" title="{{ event.title }} (Markdown)" />
 {% endblock %}
 
 {% block meta ~%}

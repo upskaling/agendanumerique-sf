@@ -54,6 +54,44 @@ class EventShowTest extends WebTestCase
         );
     }
 
+    public function testMarkdownPageIsAvailable(): void
+    {
+        $event = $this->createEvent('Événement Markdown', 'evenement-markdown');
+
+        $this->client->request('GET', '/event/'.$event->getSlug().'.md');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertResponseHeaderSame('content-type', 'text/markdown; charset=UTF-8');
+        $content = (string) $this->client->getResponse()->getContent();
+        $this->assertStringContainsString('# Événement Markdown', $content);
+        $this->assertStringContainsString('Description de Événement Markdown', $content);
+    }
+
+    public function testMarkdownContentNegotiation(): void
+    {
+        $event = $this->createEvent('Événement négocié', 'evenement-negocie');
+
+        $this->client->request('GET', '/event/'.$event->getSlug(), server: ['HTTP_ACCEPT' => 'text/markdown']);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertResponseHeaderSame('content-type', 'text/markdown; charset=UTF-8');
+        $this->assertStringContainsString('# Événement négocié', (string) $this->client->getResponse()->getContent());
+    }
+
+    public function testLlmsTxtListsUpcomingEventsInMarkdown(): void
+    {
+        $event = $this->createEvent('Événement llms', 'evenement-llms');
+
+        $this->client->request('GET', '/llms.txt');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertResponseHeaderSame('content-type', 'text/plain; charset=UTF-8');
+        $content = (string) $this->client->getResponse()->getContent();
+        $this->assertStringContainsString('# Agenda du numérique à Poitiers', $content);
+        $this->assertStringContainsString('[Événement llms]', $content);
+        $this->assertStringContainsString('/event/evenement-llms.md', $content);
+    }
+
     public function testPriceIsDisplayedWhenKnown(): void
     {
         $event = $this->createEvent('Événement payant', 'evenement-payant', 15.0);
