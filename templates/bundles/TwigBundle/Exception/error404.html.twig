@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Page introuvable — Agenda numérique Poitiers{% endblock %}
+
+{% block main %}
+    <article class="text-center">
+        <h1>404 — Page introuvable</h1>
+        <p>La page que vous cherchez n'existe pas ou a été déplacée.</p>
+        <p>
+            <a href="{{ path('app_index') }}" role="button">Retour à l'agenda</a>
+            <a href="{{ path('app_event_index') }}">Voir tous les événements</a>
+        </p>
+    </article>
+{% endblock %}

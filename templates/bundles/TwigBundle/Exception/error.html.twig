@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Erreur {{ status_code }} — Agenda numérique Poitiers{% endblock %}
+
+{% block main %}
+    <article class="text-center">
+        <h1>Erreur {{ status_code }}</h1>
+        <p>{{ status_text }}</p>
+        <p>
+            <a href="{{ path('app_index') }}" role="button">Retour à l'agenda</a>
+            <a href="{{ path('app_event_index') }}">Voir tous les événements</a>
+        </p>
+    </article>
+{% endblock %}
